@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desarrollo Web | Validación de Inicio de Sesión</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 52px;
+            background: linear-gradient(135deg, #00ff88, #00aaff, #ff6b6b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(0,255,136,0.2);
+        }
+
+        .header p {
+            color: #b0b0d0;
+            font-size: 18px;
+            margin-top: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(0,255,136,0.1);
+            border: 1px solid #00ff88;
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            color: #00ff88;
+            margin-top: 15px;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Tarjetas */
+        .card {
+            background: rgba(15, 25, 45, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(0, 255, 136, 0.5);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.1);
+        }
+
+        .card-header {
+            background: rgba(0, 20, 40, 0.8);
+            padding: 20px 25px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .card-header h2 {
+            color: #00ff88;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header p {
+            color: #8892b0;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        /* Variables */
+        .variable {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .variable:hover {
+            background: rgba(0, 255, 136, 0.05);
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+
+        .variable-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .variable-titulo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .variable-icono {
+            font-size: 28px;
+        }
+
+        .variable-nombre {
+            font-weight: bold;
+            color: #e0e0e0;
+            font-size: 18px;
+        }
+
+        .variable-desc {
+            font-size: 12px;
+            color: #5a6e8a;
+            margin-top: 4px;
+        }
+
+        /* Switch */
+        .switch {
+            width: 60px;
+            height: 30px;
+            background: #2a2a3a;
+            border-radius: 30px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .switch.active {
+            background: #00ff88;
+            box-shadow: 0 0 10px #00ff88;
+        }
+
+        .switch.active .switch-dot {
+            transform: translateX(30px);
+            background: #1a1a2e;
+        }
+
+        .switch-dot {
+            width: 26px;
+            height: 26px;
+            background: #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+
+        .estado-texto {
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .estado-verdadero {
+            color: #00ff88;
+        }
+
+        .estado-falso {
+            color: #ff4466;
+        }
+
+        /* Resultado */
+        .resultado-card {
+            background: linear-gradient(135deg, #0a0f1e, #0a1a2f);
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            transition: all 0.3s;
+        }
+
+        .resultado-icono {
+            font-size: 70px;
+            margin-bottom: 15px;
+        }
+
+        .resultado-titulo {
+            font-size: 14px;
+            color: #8892b0;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .resultado-decision {
+            font-size: 42px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .resultado-explicacion {
+            color: #8892b0;
+            font-size: 14px;
+        }
+
+        .resultado-accion {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.3);
+            font-size: 13px;
+        }
+
+        /* Formulario simulado */
+        .formulario-simulado {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .campo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+
+        .campo span:first-child {
+            width: 100px;
+            color: #00ff88;
+        }
+
+        .campo span:last-child {
+            color: #e0e0e0;
+        }
+
+        /* Tabla */
+        .tabla-wrapper {
+            overflow-x: auto;
+        }
+
+        .tabla-verdad {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .tabla-verdad th {
+            background: rgba(0, 255, 136, 0.15);
+            padding: 12px;
+            text-align: center;
+            color: #00ff88;
+            font-weight: 600;
+        }
+
+        .tabla-verdad td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .tabla-verdad tr:hover {
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .fila-actual {
+            background: rgba(0, 255, 136, 0.15);
+            border-left: 3px solid #00ff88;
+        }
+
+        .texto-verde {
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .texto-rojo {
+            color: #ff4466;
+            font-weight: bold;
+        }
+
+        /* Fórmula */
+        .formula {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+            font-family: monospace;
+            font-size: 16px;
+            border: 1px dashed rgba(0, 255, 136, 0.3);
+        }
+
+        .formula span {
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .web-status {
+            background: rgba(0, 100, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: #00aaff;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #5a6e8a;
+            font-size: 12px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>💻 DESARROLLO WEB</h1>
+            <p>Sistema de Validación de Inicio de Sesión</p>
+            <div class="badge">🔐 IAG (Inteligencia Artificial Generativa) aplicada a Desarrollo Web</div>
+        </div>
+
+        <div class="grid">
+            <!-- Panel izquierdo: Variables -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📝 CREDENCIALES DE ACCESO</h2>
+                    <p>Configura los datos del usuario</p>
+                </div>
+                <div class="card-body">
+                    <!-- Variable P -->
+                    <div class="variable" onclick="toggleVariable('p')">
+                        <div class="variable-info">
+                            <div class="variable-titulo">
+                                <span class="variable-icono">📧</span>
+                                <div>
+                                    <div class="variable-nombre">Correo electrónico correcto</div>
+                                    <div class="variable-desc">El email ingresado existe en el sistema</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="switch" id="switchP">
+                                    <div class="switch-dot"></div>
+                                </div>
+                                <span class="estado-texto" id="estadoP">Verdadero</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Variable Q -->
+                    <div class="variable" onclick="toggleVariable('q')">
+                        <div class="variable-info">
+                            <div class="variable-titulo">
+                                <span class="variable-icono">🔑</span>
+                                <div>
+                                    <div class="variable-nombre">Contraseña correcta</div>
+                                    <div class="variable-desc">La contraseña coincide con el registro</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="switch" id="switchQ">
+                                    <div class="switch-dot"></div>
+                                </div>
+                                <span class="estado-texto" id="estadoQ">Falso</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Variable R -->
+                    <div class="variable" onclick="toggleVariable('r')">
+                        <div class="variable-info">
+                            <div class="variable-titulo">
+                                <span class="variable-icono">✅</span>
+                                <div>
+                                    <div class="variable-nombre">Cuenta activa</div>
+                                    <div class="variable-desc">La cuenta no está suspendida ni bloqueada</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="switch" id="switchR">
+                                    <div class="switch-dot"></div>
+                                </div>
+                                <span class="estado-texto" id="estadoR">Falso</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulario simulado -->
+                    <div class="formulario-simulado">
+                        <div class="campo">
+                            <span>📧 Correo:</span>
+                            <span id="emailDemo">usuario@ejemplo.com</span>
+                        </div>
+                        <div class="campo">
+                            <span>🔑 Contraseña:</span>
+                            <span id="passDemo">••••••••</span>
+                        </div>
+                        <div class="campo">
+                            <span>✅ Estado:</span>
+                            <span id="estadoDemo">Activa</span>
+                        </div>
+                    </div>
+
+                    <div class="web-status">
+                        🌐 Sistema desarrollado con HTML, CSS y JavaScript | Validación en tiempo real
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel derecho: Resultado -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🚪 RESULTADO DEL ACCESO</h2>
+                    <p>Verificación de credenciales</p>
+                </div>
+                <div class="card-body">
+                    <div class="resultado-card" id="resultadoCard">
+                        <div class="resultado-icono" id="resultadoIcono">🔒</div>
+                        <div class="resultado-titulo">ESTADO DE LA SESIÓN</div>
+                        <div class="resultado-decision" id="resultadoDecision">Verificando...</div>
+                        <div class="resultado-explicacion" id="resultadoExplicacion"></div>
+                        <div class="resultado-accion" id="resultadoAccion"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Verdad -->
+        <div class="card" style="margin-top: 30px;">
+            <div class="card-header">
+                <h2>📊 TABLA DE VERDAD</h2>
+                <p>Todas las combinaciones posibles (8 casos)</p>
+            </div>
+            <div class="card-body">
+                <div class="tabla-wrapper">
+                    <table class="tabla-verdad" id="tablaVerdad">
+                        <thead>
+                            <tr>
+                                <th>P (Correo)</th>
+                                <th>Q (Contraseña)</th>
+                                <th>R (Cuenta activa)</th>
+                                <th>P ∧ Q ∧ R</th>
+                                <th>ACCESO</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaBody">
+                        </tbody>
+                    </table>
+                </div>
+                <div class="formula">
+                    📐 <span>FÓRMULA LÓGICA DE DECISIÓN:</span> Acceso = (P ∧ Q ∧ R)<br>
+                    <span>🔐 INTERPRETACIÓN:</span> El usuario puede iniciar sesión SOLO si el correo ES correcto Y la contraseña ES correcta Y la cuenta ESTÁ activa
+                </div>
+            </div>
+        </div>
+
+        <!-- Proposiciones -->
+        <div class="card" style="margin-top: 30px;">
+            <div class="card-header">
+                <h2>🔤 PROPOSICIONES LÓGICAS ATÓMICAS</h2>
+                <p>Definición de las variables del sistema de validación</p>
+            </div>
+            <div class="card-body">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                    <div style="background: rgba(0,255,136,0.05); padding: 15px; border-radius: 12px; border-left: 3px solid #00ff88;">
+                        <strong style="color: #00ff88;">P</strong>
+                        <p style="color: #e0e0e0; margin-top: 5px;">El correo electrónico ingresado existe y está registrado en la base de datos</p>
+                    </div>
+                    <div style="background: rgba(0,255,136,0.05); padding: 15px; border-radius: 12px; border-left: 3px solid #00ff88;">
+                        <strong style="color: #00ff88;">Q</strong>
+                        <p style="color: #e0e0e0; margin-top: 5px;">La contraseña ingresada coincide con el hash almacenado en el sistema</p>
+                    </div>
+                    <div style="background: rgba(0,255,136,0.05); padding: 15px; border-radius: 12px; border-left: 3px solid #00ff88;">
+                        <strong style="color: #00ff88;">R</strong>
+                        <p style="color: #e0e0e0; margin-top: 5px;">La cuenta del usuario está activa (no suspendida, no bloqueada, no eliminada)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info adicional -->
+        <div class="card" style="margin-top: 30px;">
+            <div class="card-header">
+                <h2>⚡ APLICACIÓN EN DESARROLLO WEB</h2>
+                <p>Cómo se usa esta lógica en sistemas reales</p>
+            </div>
+            <div class="card-body">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div style="text-align: center; padding: 15px;">
+                        <span style="font-size: 30px;">🛡️</span>
+                        <p style="color: #00ff88; margin-top: 8px;">Seguridad</p>
+                        <p style="font-size: 12px; color: #8892b0;">Protege el acceso no autorizado</p>
+                    </div>
+                    <div style="text-align: center; padding: 15px;">
+                        <span style="font-size: 30px;">📊</span>
+                        <p style="color: #00ff88; margin-top: 8px;">Base de datos</p>
+                        <p style="font-size: 12px; color: #8892b0;">Verificación en tiempo real</p>
+                    </div>
+                    <div style="text-align: center; padding: 15px;">
+                        <span style="font-size: 30px;">🔐</span>
+                        <p style="color: #00ff88; margin-top: 8px;">Encriptación</p>
+                        <p style="font-size: 12px; color: #8892b0;">Contraseñas hasheadas</p>
+                    </div>
+                    <div style="text-align: center; padding: 15px;">
+                        <span style="font-size: 30px;">⚡</span>
+                        <p style="color: #00ff88; margin-top: 8px;">Validación</p>
+                        <p style="font-size: 12px; color: #8892b0;">Múltiples factores</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            💻 Aplicación creada con Inteligencia Artificial Generativa (IAG) para demostrar lógica proposicional aplicada a Desarrollo Web - Validación de Inicio de Sesión
+        </footer>
+    </div>
+
+    <script>
+        // Estado inicial (todas falsas para mostrar denegado)
+        let P = true;   // Correo correcto
+        let Q = false;  // Contraseña correcta
+        let R = false;  // Cuenta activa
+
+        // Elementos DOM
+        const switchP = document.getElementById('switchP');
+        const switchQ = document.getElementById('switchQ');
+        const switchR = document.getElementById('switchR');
+        const estadoP = document.getElementById('estadoP');
+        const estadoQ = document.getElementById('estadoQ');
+        const estadoR = document.getElementById('estadoR');
+        const resultadoIcono = document.getElementById('resultadoIcono');
+        const resultadoDecision = document.getElementById('resultadoDecision');
+        const resultadoExplicacion = document.getElementById('resultadoExplicacion');
+        const resultadoAccion = document.getElementById('resultadoAccion');
+        const resultadoCard = document.getElementById('resultadoCard');
+        const tablaBody = document.getElementById('tablaBody');
+        const emailDemo = document.getElementById('emailDemo');
+        const passDemo = document.getElementById('passDemo');
+        const estadoDemo = document.getElementById('estadoDemo');
+
+        // Actualizar switches
+        function updateSwitches() {
+            if (P) {
+                switchP.classList.add('active');
+                estadoP.innerHTML = 'Verdadero';
+                estadoP.className = 'estado-texto estado-verdadero';
+                emailDemo.style.color = '#00ff88';
+                emailDemo.innerHTML = 'usuario@ejemplo.com ✅';
+            } else {
+                switchP.classList.remove('active');
+                estadoP.innerHTML = 'Falso';
+                estadoP.className = 'estado-texto estado-falso';
+                emailDemo.style.color = '#ff4466';
+                emailDemo.innerHTML = 'usuario@ejemplo.com ❌';
+            }
+
+            if (Q) {
+                switchQ.classList.add('active');
+                estadoQ.innerHTML = 'Verdadero';
+                estadoQ.className = 'estado-texto estado-verdadero';
+                passDemo.style.color = '#00ff88';
+                passDemo.innerHTML = '•••••••• ✅';
+            } else {
+                switchQ.classList.remove('active');
+                estadoQ.innerHTML = 'Falso';
+                estadoQ.className = 'estado-texto estado-falso';
+                passDemo.style.color = '#ff4466';
+                passDemo.innerHTML = '•••••••• ❌';
+            }
+
+            if (R) {
+                switchR.classList.add('active');
+                estadoR.innerHTML = 'Verdadero';
+                estadoR.className = 'estado-texto estado-verdadero';
+                estadoDemo.style.color = '#00ff88';
+                estadoDemo.innerHTML = 'Activa ✅';
+            } else {
+                switchR.classList.remove('active');
+                estadoR.innerHTML = 'Falso';
+                estadoR.className = 'estado-texto estado-falso';
+                estadoDemo.style.color = '#ff4466';
+                estadoDemo.innerHTML = 'Inactiva ❌';
+            }
+        }
+
+        // Evaluar decisión
+        function evaluarDecision() {
+            // Fórmula: Acceso = P ∧ Q ∧ R
+            const acceso = P && Q && R;
+
+            if (acceso) {
+                resultadoIcono.innerHTML = '✅🔓';
+                resultadoDecision.innerHTML = 'ACCESO PERMITIDO';
+                resultadoDecision.style.color = '#00ff88';
+                resultadoExplicacion.innerHTML = 'Todas las credenciales son correctas y la cuenta está activa.';
+                resultadoAccion.innerHTML = '🚪 Redirigiendo al panel principal | Bienvenido al sistema | Sesión iniciada correctamente';
+                resultadoCard.style.border = '2px solid #00ff88';
+                resultadoCard.style.background = 'linear-gradient(135deg, #0a1a0f, #0a1a2f)';
+            } else {
+                resultadoIcono.innerHTML = '❌🔒';
+                resultadoDecision.innerHTML = 'ACCESO DENEGADO';
+                resultadoDecision.style.color = '#ff4466';
+                
+                // Mensaje específico según qué falló
+                if (!P) {
+                    resultadoExplicacion.innerHTML = 'El correo electrónico no existe en el sistema.';
+                    resultadoAccion.innerHTML = '⚠️ Verifica tu correo electrónico | ¿Olvidaste tu cuenta? | Contacta con soporte';
+                } else if (!Q) {
+                    resultadoExplicacion.innerHTML = 'La contraseña ingresada es incorrecta.';
+                    resultadoAccion.innerHTML = '⚠️ Contraseña incorrecta | ¿Olvidaste tu contraseña? | Intenta nuevamente';
+                } else if (!R) {
+                    resultadoExplicacion.innerHTML = 'La cuenta está inactiva o suspendida.';
+                    resultadoAccion.innerHTML = '⚠️ Cuenta inactiva | Contacta con el administrador | Verifica tu correo de activación';
+                } else {
+                    resultadoExplicacion.innerHTML = 'No se cumplen las condiciones necesarias para el acceso.';
+                    resultadoAccion.innerHTML = '⚠️ Verifica tus credenciales | Intenta nuevamente | Recupera tu cuenta';
+                }
+                
+                resultadoCard.style.border = '2px solid #ff4466';
+                resultadoCard.style.background = 'linear-gradient(135deg, #1a0a0f, #0a1a2f)';
+            }
+
+            return acceso;
+        }
+
+        // Generar tabla de verdad (8 combinaciones)
+        function generarTablaVerdad() {
+            const combinaciones = [
+                { p: true, q: true, r: true },
+                { p: true, q: true, r: false },
+                { p: true, q: false, r: true },
+                { p: true, q: false, r: false },
+                { p: false, q: true, r: true },
+                { p: false, q: true, r: false },
+                { p: false, q: false, r: true },
+                { p: false, q: false, r: false }
+            ];
+
+            tablaBody.innerHTML = '';
+
+            combinaciones.forEach(combo => {
+                const resultado = combo.p && combo.q && combo.r;
+                
+                const fila = document.createElement('tr');
+                
+                // Resaltar fila actual
+                if (combo.p === P && combo.q === Q && combo.r === R) {
+                    fila.className = 'fila-actual';
+                }
+
+                // Columna P
+                const tdP = document.createElement('td');
+                tdP.innerHTML = combo.p ? '<span class="texto-verde">✅ VERDADERO</span>' : '<span class="texto-rojo">❌ FALSO</span>';
+                fila.appendChild(tdP);
+
+                // Columna Q
+                const tdQ = document.createElement('td');
+                tdQ.innerHTML = combo.q ? '<span class="texto-verde">✅ VERDADERO</span>' : '<span class="texto-rojo">❌ FALSO</span>';
+                fila.appendChild(tdQ);
+
+                // Columna R
+                const tdR = document.createElement('td');
+                tdR.innerHTML = combo.r ? '<span class="texto-verde">✅ VERDADERO</span>' : '<span class="texto-rojo">❌ FALSO</span>';
+                fila.appendChild(tdR);
+
+                // Columna P ∧ Q ∧ R
+                const tdResultado = document.createElement('td');
+                tdResultado.innerHTML = resultado ? '<span class="texto-verde">✅ VERDADERO</span>' : '<span class="texto-rojo">❌ FALSO</span>';
+                fila.appendChild(tdResultado);
+
+                // Columna Acceso
+                const tdDecision = document.createElement('td');
+                if (resultado) {
+                    tdDecision.innerHTML = '<span class="texto-verde">✅ ACCESO PERMITIDO</span>';
+                } else {
+                    tdDecision.innerHTML = '<span class="texto-rojo">❌ ACCESO DENEGADO</span>';
+                }
+                fila.appendChild(tdDecision);
+
+                tablaBody.appendChild(fila);
+            });
+        }
+
+        function actualizarTodo() {
+            updateSwitches();
+            evaluarDecision();
+            generarTablaVerdad();
+        }
+
+        function toggleVariable(variable) {
+            if (variable === 'p') {
+                P = !P;
+            } else if (variable === 'q') {
+                Q = !Q;
+            } else if (variable === 'r') {
+                R = !R;
+            }
+            actualizarTodo();
+        }
+
+        actualizarTodo();
+    </script>
+</body>
+</html>
